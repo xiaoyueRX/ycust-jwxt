@@ -47,6 +47,7 @@ except ImportError:
 BASE = "http://jw.ycust.com/yckjxy_jsxsd"
 
 # 银川科技学院标准节次时间表（用于 .ics 导出）
+# 3-4 节按教学楼错峰：A1-A6 课间 20 分钟 (10:00-11:40)；A7/A8/A9/J1/J2 课间 30 分钟 (10:10-11:50)
 PERIOD_TIMES = {
     "0102": ("08:00", "09:40"),
     "0304": ("10:00", "11:40"),
@@ -54,6 +55,12 @@ PERIOD_TIMES = {
     "0708": ("16:00", "17:40"),
     "0910": ("19:00", "20:40"),
 }
+
+
+def get_period_time(pcode, room=""):
+    if pcode == "0304" and re.match(r"^(?:A[789]|J[12])", (room or "").strip(), re.I):
+        return ("10:10", "11:50")
+    return PERIOD_TIMES.get(pcode, ("08:00", "09:40"))
 PERIOD_INDEX_MAP = {
     "1": "0102", "2": "0304", "3": "0506", "4": "0708", "5": "0910",
     "0102": "0102", "0304": "0304", "0506": "0506", "0708": "0708", "0910": "0910",
@@ -788,11 +795,11 @@ def cmd_ics(s, term=None, out_path=None):
     ]
     cnt = 0
     for period, pcode, cm in grid:
-        st_hm, en_hm = PERIOD_TIMES.get(pcode, ("08:00", "09:40"))
-        sh, sm = map(int, st_hm.split(":"))
-        eh, em = map(int, en_hm.split(":"))
         for di, items in cm.items():
             for item in items:
+                st_hm, en_hm = get_period_time(pcode, item.get("room", ""))
+                sh, sm = map(int, st_hm.split(":"))
+                eh, em = map(int, en_hm.split(":"))
                 weeks = _parse_week_list(item["weeks"])
                 for w in weeks:
                     cls_date = wk1_mon + timedelta(days=(w - 1) * 7 + di)

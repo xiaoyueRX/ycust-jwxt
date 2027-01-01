@@ -301,3 +301,24 @@ jw.py xkgrab <轮次ID> --kcid <kcid> --jid <jx0404id>       # 提交（推荐�
 - `xklc_view` 页面里的「进入选课」链接
 
 `xklc_list` 未开放时只有「未查询到数据」，此时从浏览器拿 ID。
+
+---
+
+## v2 新增能力速查
+
+| 命令 | 用途 | 示例 |
+|---|---|---|
+| `watch-grades [--term X] [--json]` | 期末出分监控（自动对比 `.jw_grades_snapshot.json` 播报新增/变动） | `jw.py watch-grades` |
+| `ics [学期] [--out FILE]` | 结合教学周历第 1 周开学日导出 `.ics` 标准日历 | `jw.py ics --out term.ics` |
+| `rooms [--week W] [--day 1-7] [--period 0506] [--building A8]` | 实时查询全校空教室（基于 `/kbcx/kbxx_classroom_ifr`） | `jw.py rooms --week 10 --day 1 --building A8` |
+| `teachertable <教师名> [--term X]` | 查询指定教师课表 | `jw.py teachertable 王天赋` |
+| `classtable <班级关键字> [--term X]` | 查询指定行政班课表 | `jw.py classtable 电气` |
+| `eval-auto [--mode high\|perfect] [--comment 文案] [--save\|--submit] [--dump]` | 强智教学评价完整链路（默认 `--dry-run` 安全预览，`high` 模式最后一项选次高分规避全满分拦截） | `jw.py eval-auto --dump` |
+
+### v2 修复项
+
+- **自动识别当前学期**：`timetable`、`ics`、`teaching`、`exams`、`rooms` 不再硬编码学期，自动从教务系统 `<option selected>` 获取。
+- **跨学期重修去重**：`grades` 默认按课程代码跨学期去重取最高绩点（保留 `--all` 查看原始全部记录、`--json` 结构化输出）。
+- **课表解析任课教师**：`timetable` 优先解析隐藏的 `class="kbcontent"`，同步展示任课教师、教室、周次与课程属性。
+- **真实子接口接通**：`practice`（`/syjx/findSyYyKc.do`）、`preselect`（`/xkgl/xsyxxk`）、`minor`（`/fxgl/fxbmxx`）改用真实 POST 子接口查询。
+- **多类型选课**：`xkfetch` / `xkgrab` / `grab` 支持 `--xk-type`（`ggxxk` / `bxxk` / `xxxk` / `bxqjhxk` / `knjxk` / `cxxk`），修复 `grab` 透传 `--kcid` / `--jid` 的问题。
